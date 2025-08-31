@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日提醒助手</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <link rel="stylesheet" href="styles/index.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-birthday-cake"></i>
+                    <span>生日提醒助手</span>
+                </div>
+                <nav class="nav">
+                    <a href="#" class="nav-link active" data-page="home">首页</a>
+                    <a href="#" class="nav-link" data-page="contacts">联系人</a>
+                    <a href="#" class="nav-link" data-page="greetings">祝福</a>
+                    <a href="#" class="nav-link" data-page="settings">设置</a>
+                </nav>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <main class="main">
+        <!-- 首页内容 -->
+        <div id="homePage" class="page active">
+            <div class="container">
+                <!-- 今日生日提醒 -->
+                <section class="today-birthdays">
+                    <h2>今日生日 🎉</h2>
+                    <div id="todayBirthdaysList" class="birthday-cards">
+                        <!-- 今日生日会动态生成 -->
+                    </div>
+                </section>
+
+                <!-- 即将到来的生日 -->
+                <section class="upcoming-birthdays">
+                    <h2>即将到来的生日</h2>
+                    <div id="upcomingBirthdaysList" class="birthday-cards">
+                        <!-- 即将到来的生日会动态生成 -->
+                    </div>
+                </section>
+
+                <!-- 生日日历 -->
+                <section class="calendar-section">
+                    <h2>生日日历</h2>
+                    <div class="calendar-header">
+                        <button id="prevMonth" class="calendar-nav">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 id="currentMonth"></h3>
+                        <button id="nextMonth" class="calendar-nav">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div id="calendar" class="calendar">
+                        <!-- 日历会动态生成 -->
+                    </div>
+                </section>
+
+                <!-- 快速添加联系人 -->
+                <section class="quick-add">
+                    <h2>快速添加</h2>
+                    <button id="quickAddBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        添加联系人
+                    </button>
+                </section>
+            </div>
+        </div>
+
+        <!-- 联系人页面 -->
+        <div id="contactsPage" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h1>联系人管理</h1>
+                    <button id="addContactBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        添加联系人
+                    </button>
+                </div>
+                
+                <!-- 搜索和筛选 -->
+                <div class="search-filter">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="搜索联系人...">
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">全部</button>
+                        <button class="filter-btn" data-filter="family">家人</button>
+                        <button class="filter-btn" data-filter="friend">朋友</button>
+                        <button class="filter-btn" data-filter="colleague">同事</button>
+                    </div>
+                </div>
+
+                <!-- 联系人列表 -->
+                <div id="contactsList" class="contacts-list">
+                    <!-- 联系人卡片会动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 祝福页面 -->
+        <div id="greetingsPage" class="page">
+            <div class="container">
+                <h1>生日祝福生成器</h1>
+                
+                <!-- 选择联系人 -->
+                <div class="greeting-form">
+                    <div class="form-group">
+                        <label for="greetingContact">选择要祝福的人：</label>
+                        <select id="greetingContact" class="form-control">
+                            <option value="">请选择...</option>
+                        </select>
+                    </div>
+
+                    <!-- 祝福模板选择 -->
+                    <div class="form-group">
+                        <label>选择祝福模板：</label>
+                        <div class="template-buttons">
+                            <button class="template-btn active" data-template="warm">温馨祝福</button>
+                            <button class="template-btn" data-template="funny">幽默风趣</button>
+                            <button class="template-btn" data-template="formal">正式祝福</button>
+                            <button class="template-btn" data-template="creative">创意祝福</button>
+                        </div>
+                    </div>
+
+                    <!-- 生成按钮 -->
+                    <button id="generateGreeting" class="btn btn-primary">
+                        <i class="fas fa-magic"></i>
+                        生成祝福语
+                    </button>
+                </div>
+
+                <!-- 祝福结果 -->
+                <div id="greetingResult" class="greeting-result">
+                    <h3>生成的祝福语：</h3>
+                    <div class="greeting-text"></div>
+                    <div class="greeting-actions">
+                        <button id="copyGreeting" class="btn btn-secondary">
+                            <i class="fas fa-copy"></i>
+                            复制祝福语
+                        </button>
+                        <button id="shareGreeting" class="btn btn-secondary">
+                            <i class="fas fa-share"></i>
+                            分享
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设置页面 -->
+        <div id="settingsPage" class="page">
+            <div class="container">
+                <h1>设置</h1>
+                
+                <div class="settings-sections">
+                    <!-- 主题设置 -->
+                    <div class="settings-section">
+                        <h2>外观设置</h2>
+                        <div class="setting-item">
+                            <label>主题模式</label>
+                            <div class="theme-options">
+                                <button class="theme-option active" data-theme="light">
+                                    <i class="fas fa-sun"></i>
+                                    浅色
+                                </button>
+                                <button class="theme-option" data-theme="dark">
+                                    <i class="fas fa-moon"></i>
+                                    深色
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 提醒设置 -->
+                    <div class="settings-section">
+                        <h2>提醒设置</h2>
+                        <div class="setting-item">
+                            <label>提前提醒天数</label>
+                            <select id="reminderDays" class="form-control">
+                                <option value="1">1天</option>
+                                <option value="3">3天</option>
+                                <option value="7">7天</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 数据管理 -->
+                    <div class="settings-section">
+                        <h2>数据管理</h2>
+                        <div class="setting-item">
+                            <label>导入/导出数据</label>
+                            <div class="data-buttons">
+                                <input type="file" id="importData" accept=".json,.csv" style="display: none;">
+                                <button id="importBtn" class="btn btn-secondary">
+                                    <i class="fas fa-upload"></i>
+                                    导入数据
+                                </button>
+                                <button id="exportBtn" class="btn btn-secondary">
+                                    <i class="fas fa-download"></i>
+                                    导出数据
+                                </button>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <button id="clearDataBtn" class="btn btn-danger">
+                                <i class="fas fa-trash"></i>
+                                清除所有数据
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 添加/编辑联系人模态框 -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">添加联系人</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="contactForm" class="modal-body">
+                <div class="form-group">
+                    <label for="contactName">姓名 *</label>
+                    <input type="text" id="contactName" required class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactRelation">关系 *</label>
+                    <select id="contactRelation" required class="form-control">
+                        <option value="">请选择...</option>
+                        <option value="family">家人</option>
+                        <option value="friend">朋友</option>
+                        <option value="colleague">同事</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactBirthday">生日 *</label>
+                    <input type="date" id="contactBirthday" required class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="isLunar"> 农历生日
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactGender">性别</label>
+                    <select id="contactGender" class="form-control">
+                        <option value="">不指定</option>
+                        <option value="male">男</option>
+                        <option value="female">女</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactTags">标签</label>
+                    <input type="text" id="contactTags" class="form-control" placeholder="用逗号分隔多个标签">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactNotes">备注</label>
+                    <textarea id="contactNotes" class="form-control" rows="3"></textarea>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary modal-close">取消</button>
+                <button type="submit" form="contactForm" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本文件 -->
+    <script src="scripts/lunar.js"></script>
+    <script src="scripts/storage.js"></script>
+    <script src="scripts/greetings.js"></script>
+    <script src="scripts/app.js"></script>
+</body>
+</html>

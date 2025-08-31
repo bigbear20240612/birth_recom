@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加联系人 - 生日提醒助手</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 页面头部 -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <button class="btn-icon" onclick="goBack()" title="返回">
+                        <span>←</span>
+                    </button>
+                    <h1 class="header-title">
+                        <span class="title-icon">➕</span>
+                        添加联系人
+                    </h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon theme-toggle" onclick="toggleTheme()" title="切换主题">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <div class="content-container">
+                <div class="form-container">
+                    <form id="contactForm" class="contact-form">
+                        <!-- 基本信息 -->
+                        <section class="form-section">
+                            <h2 class="section-title">基本信息</h2>
+                            
+                            <div class="form-row">
+                                <div class="avatar-selector">
+                                    <div class="avatar-preview" id="avatarPreview">
+                                        👤
+                                    </div>
+                                    <div class="avatar-options">
+                                        <button type="button" class="btn-text" onclick="showAvatarPicker()">
+                                            更换头像
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group flex-1">
+                                    <label class="input-label" for="contactName">
+                                        姓名 <span class="required">*</span>
+                                    </label>
+                                    <input type="text" id="contactName" name="name" class="input" 
+                                           placeholder="请输入联系人姓名" required>
+                                    <div class="input-error" id="nameError"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="input-label" for="contactRelation">
+                                        关系 <span class="required">*</span>
+                                    </label>
+                                    <select id="contactRelation" name="relation" class="select" required>
+                                        <option value="">请选择关系</option>
+                                        <option value="家人">家人</option>
+                                        <option value="朋友">朋友</option>
+                                        <option value="同事">同事</option>
+                                        <option value="恋人">恋人</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                    <div class="input-error" id="relationError"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="input-label" for="contactGender">
+                                        性别
+                                    </label>
+                                    <select id="contactGender" name="gender" class="select">
+                                        <option value="">请选择</option>
+                                        <option value="男">男</option>
+                                        <option value="女">女</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="input-label" for="contactNotes">
+                                    备注
+                                </label>
+                                <textarea id="contactNotes" name="notes" class="input textarea" 
+                                          placeholder="添加一些备注信息..." rows="3"></textarea>
+                            </div>
+                        </section>
+
+                        <!-- 生日信息 -->
+                        <section class="form-section">
+                            <h2 class="section-title">生日信息</h2>
+                            
+                            <div class="form-group">
+                                <label class="input-label">
+                                    日历类型 <span class="required">*</span>
+                                </label>
+                                <div class="radio-group">
+                                    <label class="radio-option">
+                                        <input type="radio" name="calendarType" value="solar" checked 
+                                               onchange="toggleCalendarType()">
+                                        <span class="radio-label">公历生日</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="calendarType" value="lunar" 
+                                               onchange="toggleCalendarType()">
+                                        <span class="radio-label">农历生日</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="input-label" for="birthdayYear">
+                                        年份 <span class="required">*</span>
+                                    </label>
+                                    <input type="number" id="birthdayYear" name="year" class="input" 
+                                           placeholder="1990" min="1900" max="2100" required>
+                                    <div class="input-error" id="yearError"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="input-label" for="birthdayMonth">
+                                        月份 <span class="required">*</span>
+                                    </label>
+                                    <select id="birthdayMonth" name="month" class="select" required 
+                                            onchange="updateDayOptions()">
+                                        <option value="">选择月份</option>
+                                        <!-- 动态生成月份选项 -->
+                                    </select>
+                                    <div class="input-error" id="monthError"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="input-label" for="birthdayDay">
+                                        日期 <span class="required">*</span>
+                                    </label>
+                                    <select id="birthdayDay" name="day" class="select" required>
+                                        <option value="">选择日期</option>
+                                    </select>
+                                    <div class="input-error" id="dayError"></div>
+                                </div>
+                            </div>
+
+                            <div class="birthday-preview" id="birthdayPreview" style="display: none;">
+                                <div class="preview-card">
+                                    <div class="preview-icon">🎂</div>
+                                    <div class="preview-content">
+                                        <div class="preview-title">生日预览</div>
+                                        <div class="preview-text" id="birthdayPreviewText"></div>
+                                        <div class="preview-next" id="birthdayNextText"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 个性化设置 -->
+                        <section class="form-section">
+                            <h2 class="section-title">个性化设置</h2>
+                            
+                            <div class="form-group">
+                                <label class="input-label">
+                                    亲密度评级
+                                </label>
+                                <div class="intimacy-selector">
+                                    <div class="intimacy-stars" id="intimacyStars">
+                                        <span class="star" data-value="1">☆</span>
+                                        <span class="star" data-value="2">☆</span>
+                                        <span class="star" data-value="3">☆</span>
+                                        <span class="star" data-value="4">☆</span>
+                                        <span class="star" data-value="5">☆</span>
+                                    </div>
+                                    <div class="intimacy-description" id="intimacyDescription">
+                                        普通关系
+                                    </div>
+                                </div>
+                                <input type="hidden" id="intimacyValue" name="intimacy" value="3">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="input-label" for="reminderDays">
+                                    提前提醒
+                                </label>
+                                <select id="reminderDays" name="reminderDays" class="select">
+                                    <option value="0">当天提醒</option>
+                                    <option value="1" selected>提前1天</option>
+                                    <option value="3">提前3天</option>
+                                    <option value="7">提前7天</option>
+                                    <option value="15">提前15天</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="input-label" for="contactTags">
+                                    标签
+                                </label>
+                                <input type="text" id="contactTags" name="tags" class="input" 
+                                       placeholder="用逗号分隔多个标签，如：同学,室友,闺蜜">
+                                <div class="input-help">标签可以帮助您更好地分类和搜索联系人</div>
+                            </div>
+                        </section>
+
+                        <!-- 操作按钮 -->
+                        <section class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="goBack()">
+                                取消
+                            </button>
+                            <button type="submit" class="btn-primary" id="saveButton">
+                                <span class="btn-icon">💾</span>
+                                保存联系人
+                            </button>
+                        </section>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 头像选择器模态框 -->
+    <div class="modal" id="avatarModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>选择头像</h3>
+                <button class="btn-icon" onclick="closeModal('avatarModal')">
+                    <span>✕</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="avatar-grid" id="avatarGrid">
+                    <!-- 动态生成头像选项 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全局提示消息 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- JavaScript脚本 -->
+    <script src="js/lunar-calendar.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/birthday-manager.js"></script>
+
+    <script>
+        // 添加联系人页面逻辑
+        class AddContactPage {
+            constructor() {
+                this.selectedAvatar = '👤';
+                this.currentIntimacy = 3;
+                this.isLunarCalendar = false;
+                
+                this.init();
+            }
+
+            init() {
+                this.initTheme();
+                this.bindEvents();
+                this.populateMonthOptions();
+                this.populateAvatarOptions();
+                this.updateIntimacyDisplay();
+            }
+
+            initTheme() {
+                const savedTheme = window.dataManager?.getTheme() || 'light';
+                this.setTheme(savedTheme);
+            }
+
+            setTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                const themeIcon = document.querySelector('.theme-icon');
+                if (themeIcon) {
+                    themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+                }
+            }
+
+            bindEvents() {
+                // 表单验证
+                document.getElementById('contactForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveContact();
+                });
+
+                // 实时验证
+                ['contactName', 'birthdayYear'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.addEventListener('blur', () => this.validateField(id));
+                        element.addEventListener('input', () => this.clearError(id));
+                    }
+                });
+
+                // 亲密度选择
+                document.querySelectorAll('.star').forEach(star => {
+                    star.addEventListener('click', (e) => {
+                        this.setIntimacy(parseInt(e.target.dataset.value));
+                    });
+                    star.addEventListener('mouseenter', (e) => {
+                        this.previewIntimacy(parseInt(e.target.dataset.value));
+                    });
+                });
+
+                document.getElementById('intimacyStars').addEventListener('mouseleave', () => {
+                    this.updateIntimacyDisplay();
+                });
+
+                // 生日预览
+                ['birthdayYear', 'birthdayMonth', 'birthdayDay'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.addEventListener('change', () => this.updateBirthdayPreview());
+                    }
+                });
+            }
+
+            populateMonthOptions() {
+                const monthSelect = document.getElementById('birthdayMonth');
+                if (!monthSelect) return;
+
+                // 清空现有选项
+                monthSelect.innerHTML = '<option value="">选择月份</option>';
+
+                for (let i = 1; i <= 12; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = this.isLunarCalendar 
+                        ? this.getLunarMonthName(i)
+                        : `${i}月`;
+                    monthSelect.appendChild(option);
+                }
+            }
+
+            getLunarMonthName(month) {
+                const names = ['正月', '二月', '三月', '四月', '五月', '六月',
+                              '七月', '八月', '九月', '十月', '冬月', '腊月'];
+                return names[month - 1] || `${month}月`;
+            }
+
+            updateDayOptions() {
+                const monthSelect = document.getElementById('birthdayMonth');
+                const daySelect = document.getElementById('birthdayDay');
+                if (!monthSelect || !daySelect) return;
+
+                const month = parseInt(monthSelect.value);
+                if (!month) {
+                    daySelect.innerHTML = '<option value="">选择日期</option>';
+                    return;
+                }
+
+                // 获取该月的天数
+                let daysInMonth;
+                if (this.isLunarCalendar) {
+                    const year = parseInt(document.getElementById('birthdayYear').value) || new Date().getFullYear();
+                    daysInMonth = window.lunarCalendar?.getMonthDays(year, month) || 30;
+                } else {
+                    const year = parseInt(document.getElementById('birthdayYear').value) || new Date().getFullYear();
+                    daysInMonth = new Date(year, month, 0).getDate();
+                }
+
+                daySelect.innerHTML = '<option value="">选择日期</option>';
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const option = document.createElement('option');
+                    option.value = day;
+                    option.textContent = this.isLunarCalendar 
+                        ? this.getLunarDayName(day)
+                        : `${day}日`;
+                    daySelect.appendChild(option);
+                }
+
+                this.updateBirthdayPreview();
+            }
+
+            getLunarDayName(day) {
+                const names = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+                              '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+                              '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+                return names[day - 1] || `${day}日`;
+            }
+
+            populateAvatarOptions() {
+                const avatarGrid = document.getElementById('avatarGrid');
+                if (!avatarGrid) return;
+
+                const avatars = [
+                    '👤', '😊', '🙂', '😄', '😆', '🤗', '😎', '🤓',
+                    '👨', '👩', '👦', '👧', '👴', '👵', '👶', '🧒',
+                    '👱‍♂️', '👱‍♀️', '🧔', '👨‍🦳', '👩‍🦳', '👨‍🦲', '👩‍🦲', '🎭'
+                ];
+
+                avatarGrid.innerHTML = avatars.map(avatar => 
+                    `<button type="button" class="avatar-option" onclick="addContactPage.selectAvatar('${avatar}')">${avatar}</button>`
+                ).join('');
+            }
+
+            toggleCalendarType() {
+                const lunarRadio = document.querySelector('input[name="calendarType"][value="lunar"]');
+                this.isLunarCalendar = lunarRadio.checked;
+                
+                // 重新填充月份选项
+                this.populateMonthOptions();
+                
+                // 清空日期选项
+                document.getElementById('birthdayDay').innerHTML = '<option value="">选择日期</option>';
+                
+                // 更新预览
+                this.updateBirthdayPreview();
+            }
+
+            selectAvatar(avatar) {
+                this.selectedAvatar = avatar;
+                document.getElementById('avatarPreview').textContent = avatar;
+                this.closeModal('avatarModal');
+            }
+
+            setIntimacy(value) {
+                this.currentIntimacy = value;
+                document.getElementById('intimacyValue').value = value;
+                this.updateIntimacyDisplay();
+            }
+
+            previewIntimacy(value) {
+                const stars = document.querySelectorAll('.star');
+                stars.forEach((star, index) => {
+                    star.textContent = index < value ? '★' : '☆';
+                });
+                
+                const descriptions = ['', '点头之交', '普通朋友', '普通关系', '亲密朋友', '至亲好友'];
+                document.getElementById('intimacyDescription').textContent = descriptions[value] || '未知';
+            }
+
+            updateIntimacyDisplay() {
+                this.previewIntimacy(this.currentIntimacy);
+            }
+
+            updateBirthdayPreview() {
+                const year = parseInt(document.getElementById('birthdayYear').value);
+                const month = parseInt(document.getElementById('birthdayMonth').value);
+                const day = parseInt(document.getElementById('birthdayDay').value);
+
+                const preview = document.getElementById('birthdayPreview');
+                const previewText = document.getElementById('birthdayPreviewText');
+                const nextText = document.getElementById('birthdayNextText');
+
+                if (!year || !month || !day) {
+                    preview.style.display = 'none';
+                    return;
+                }
+
+                try {
+                    let displayText;
+                    let nextBirthday;
+
+                    if (this.isLunarCalendar) {
+                        displayText = `农历 ${year}年${this.getLunarMonthName(month)}${this.getLunarDayName(day)}`;
+                        if (window.lunarCalendar) {
+                            const solarDate = window.lunarCalendar.lunarToSolar(year, month, day, false);
+                            nextBirthday = window.LunarUtils?.getLunarBirthdayInYear(year, month, day, new Date().getFullYear());
+                        }
+                    } else {
+                        displayText = `公历 ${year}年${month}月${day}日`;
+                        nextBirthday = new Date(new Date().getFullYear(), month - 1, day);
+                        if (nextBirthday < new Date()) {
+                            nextBirthday = new Date(new Date().getFullYear() + 1, month - 1, day);
+                        }
+                    }
+
+                    previewText.textContent = displayText;
+
+                    if (nextBirthday) {
+                        const daysUntil = Math.ceil((nextBirthday - new Date()) / (1000 * 60 * 60 * 24));
+                        nextText.textContent = daysUntil === 0 ? '今天是生日！' : 
+                                             daysUntil === 1 ? '明天是生日！' : 
+                                             `还有 ${daysUntil} 天过生日`;
+                    } else {
+                        nextText.textContent = '无法计算下次生日时间';
+                    }
+
+                    preview.style.display = 'block';
+                } catch (error) {
+                    console.error('生日预览计算错误:', error);
+                    preview.style.display = 'none';
+                }
+            }
+
+            validateField(fieldId) {
+                const field = document.getElementById(fieldId);
+                const errorDiv = document.getElementById(fieldId.replace(/([A-Z])/g, (match) => match.toLowerCase()) + 'Error');
+                
+                if (!field || !errorDiv) return true;
+
+                let isValid = true;
+                let message = '';
+
+                switch (fieldId) {
+                    case 'contactName':
+                        if (!field.value.trim()) {
+                            message = '请输入联系人姓名';
+                            isValid = false;
+                        } else if (field.value.trim().length > 20) {
+                            message = '姓名长度不能超过20个字符';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'birthdayYear':
+                        const year = parseInt(field.value);
+                        if (!year || year < 1900 || year > 2100) {
+                            message = '请输入有效的年份（1900-2100）';
+                            isValid = false;
+                        }
+                        break;
+                }
+
+                if (isValid) {
+                    errorDiv.textContent = '';
+                    field.classList.remove('error');
+                } else {
+                    errorDiv.textContent = message;
+                    field.classList.add('error');
+                }
+
+                return isValid;
+            }
+
+            clearError(fieldId) {
+                const field = document.getElementById(fieldId);
+                const errorDiv = document.getElementById(fieldId.replace(/([A-Z])/g, (match) => match.toLowerCase()) + 'Error');
+                
+                if (errorDiv) errorDiv.textContent = '';
+                if (field) field.classList.remove('error');
+            }
+
+            validateForm() {
+                const requiredFields = ['contactName', 'contactRelation', 'birthdayYear', 'birthdayMonth', 'birthdayDay'];
+                let isValid = true;
+
+                requiredFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (!field || !field.value.trim()) {
+                        this.showFieldError(fieldId, '此字段为必填项');
+                        isValid = false;
+                    } else {
+                        if (!this.validateField(fieldId)) {
+                            isValid = false;
+                        }
+                    }
+                });
+
+                return isValid;
+            }
+
+            showFieldError(fieldId, message) {
+                const field = document.getElementById(fieldId);
+                const errorDiv = document.getElementById(fieldId.replace(/([A-Z])/g, (match) => match.toLowerCase()) + 'Error');
+                
+                if (errorDiv) errorDiv.textContent = message;
+                if (field) field.classList.add('error');
+            }
+
+            saveContact() {
+                if (!this.validateForm()) {
+                    this.showToast('请检查并完善必填信息', 'error');
+                    return;
+                }
+
+                const saveButton = document.getElementById('saveButton');
+                const originalText = saveButton.innerHTML;
+                
+                try {
+                    saveButton.disabled = true;
+                    saveButton.innerHTML = '<span class="loading"></span> 保存中...';
+
+                    // 收集表单数据
+                    const contactData = this.collectFormData();
+
+                    // 验证数据
+                    const validation = window.dataManager.validateContact(contactData);
+                    if (!validation.isValid) {
+                        this.showToast(validation.errors.join('，'), 'error');
+                        return;
+                    }
+
+                    // 保存联系人
+                    const contact = window.dataManager.addContact(contactData);
+                    
+                    if (contact) {
+                        this.showToast('联系人添加成功！', 'success');
+                        setTimeout(() => {
+                            this.goBack();
+                        }, 1500);
+                    } else {
+                        throw new Error('保存失败');
+                    }
+
+                } catch (error) {
+                    console.error('保存联系人错误:', error);
+                    this.showToast('保存失败，请重试', 'error');
+                } finally {
+                    saveButton.disabled = false;
+                    saveButton.innerHTML = originalText;
+                }
+            }
+
+            collectFormData() {
+                const form = document.getElementById('contactForm');
+                const formData = new FormData(form);
+                
+                const tags = formData.get('tags') 
+                    ? formData.get('tags').split(',').map(tag => tag.trim()).filter(tag => tag)
+                    : [];
+
+                return {
+                    name: formData.get('name').trim(),
+                    avatar: this.selectedAvatar,
+                    relation: formData.get('relation'),
+                    gender: formData.get('gender') || '',
+                    notes: formData.get('notes') || '',
+                    birthday: {
+                        isLunar: this.isLunarCalendar,
+                        year: parseInt(formData.get('year')),
+                        month: parseInt(formData.get('month')),
+                        day: parseInt(formData.get('day'))
+                    },
+                    intimacy: parseInt(formData.get('intimacy')),
+                    reminderDays: parseInt(formData.get('reminderDays')),
+                    tags: tags
+                };
+            }
+
+            showModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.add('active');
+                }
+            }
+
+            closeModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.remove('active');
+                }
+            }
+
+            showToast(message, type = 'info', duration = 3000) {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                
+                const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+                toast.innerHTML = `
+                    <div class="toast-content">
+                        <span class="toast-icon">${icons[type] || icons.info}</span>
+                        <span class="toast-message">${message}</span>
+                    </div>
+                    <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+                `;
+
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.remove();
+                    }
+                }, duration);
+            }
+
+            goBack() {
+                if (window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+
+        // 全局函数
+        window.showAvatarPicker = () => addContactPage.showModal('avatarModal');
+        window.toggleCalendarType = () => addContactPage.toggleCalendarType();
+        window.updateDayOptions = () => addContactPage.updateDayOptions();
+        window.closeModal = (modalId) => addContactPage.closeModal(modalId);
+        window.toggleTheme = () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            addContactPage.setTheme(newTheme);
+            if (window.dataManager) {
+                window.dataManager.setTheme(newTheme);
+            }
+        };
+        window.goBack = () => addContactPage.goBack();
+
+        // 初始化页面
+        const addContactPage = new AddContactPage();
+    </script>
+
+    <style>
+        /* 添加联系人页面专用样式 */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .contact-form {
+            background: var(--surface-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-base);
+            overflow: hidden;
+        }
+
+        .form-section {
+            padding: var(--space-6);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-weight-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-5);
+        }
+
+        .form-row {
+            display: flex;
+            gap: var(--space-4);
+            align-items: flex-start;
+        }
+
+        .form-group {
+            margin-bottom: var(--space-4);
+        }
+
+        .form-group.flex-1 {
+            flex: 1;
+        }
+
+        .avatar-selector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .avatar-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-full);
+            background: var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 3px solid transparent;
+        }
+
+        .avatar-preview:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .required {
+            color: var(--error-color);
+        }
+
+        .input-error {
+            color: var(--error-color);
+            font-size: var(--text-xs);
+            margin-top: var(--space-1);
+            min-height: 18px;
+        }
+
+        .input.error {
+            border-color: var(--error-color);
+        }
+
+        .input-help {
+            color: var(--text-secondary);
+            font-size: var(--text-xs);
+            margin-top: var(--space-1);
+        }
+
+        .textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: var(--space-4);
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            margin: 0;
+        }
+
+        .radio-label {
+            font-size: var(--text-base);
+            color: var(--text-primary);
+        }
+
+        .intimacy-selector {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .intimacy-stars {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .star {
+            font-size: var(--text-2xl);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        .intimacy-description {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .birthday-preview {
+            margin-top: var(--space-4);
+        }
+
+        .preview-card {
+            background: var(--primary-light);
+            border-radius: var(--radius-base);
+            padding: var(--space-4);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .preview-icon {
+            font-size: var(--text-2xl);
+        }
+
+        .preview-content {
+            flex: 1;
+        }
+
+        .preview-title {
+            font-weight: var(--font-weight-medium);
+            color: var(--primary-color);
+            margin-bottom: var(--space-1);
+        }
+
+        .preview-text {
+            color: var(--text-primary);
+            margin-bottom: var(--space-1);
+        }
+
+        .preview-next {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .form-actions {
+            padding: var(--space-6);
+            display: flex;
+            gap: var(--space-3);
+            justify-content: flex-end;
+            background: var(--bg-secondary);
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: var(--space-2);
+            padding: var(--space-4);
+        }
+
+        .avatar-option {
+            background: var(--surface-color);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-base);
+            padding: var(--space-3);
+            font-size: var(--text-2xl);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .avatar-option:hover {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+            transform: scale(1.1);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: var(--space-3);
+            }
+
+            .avatar-selector {
+                align-self: center;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .avatar-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: var(--space-2);
+            }
+        }
+    </style>
+</body>
+</html>
